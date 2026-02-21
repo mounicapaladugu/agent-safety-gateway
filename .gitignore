@@ -1,0 +1,23 @@
+node_modules
+.logs
+logs/*.jsonl
+logs/*.log
+logs/*.tmp
+.env
+npm-debug.log*
+
+# OS / editor / temp artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.tmp/
+tmp/
+*.swp
+*~
+coverage/
+
+# Optional generated markdown artifacts (not source docs)
+*.md.tmp
+*.md.bak
+*.tmp.md

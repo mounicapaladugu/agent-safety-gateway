@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agent Safety Gateway</title>
+    <link rel="stylesheet" href="/dashboard.css" />
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <div>
+          <h1>Agent Safety Gateway</h1>
+          <p>Policy enforcement and audit monitor for agent tool calls.</p>
+        </div>
+        <p id="status" class="status-pill status-connecting">Status: Connecting...</p>
+      </header>
+
+      <section class="cards">
+        <article class="card panel">
+          <h2>Policy Version</h2>
+          <p id="policyVersion">-</p>
+        </article>
+        <article class="card panel">
+          <h2>Total Events</h2>
+          <p id="totalEvents">-</p>
+        </article>
+        <article class="card panel">
+          <h2>Allowed</h2>
+          <p id="allowedEvents">-</p>
+        </article>
+        <article class="card panel">
+          <h2>Denied</h2>
+          <p id="deniedEvents">-</p>
+        </article>
+        <article class="card panel">
+          <h2>Ask</h2>
+          <p id="askEvents">-</p>
+        </article>
+        <article class="card panel">
+          <h2>Pending</h2>
+          <p id="pendingCount">-</p>
+        </article>
+      </section>
+
+      <section class="monitor-layout">
+        <div class="monitor-content">
+          <section class="grid-row">
+            <article class="half panel">
+              <h3>Top Tools</h3>
+              <ul id="topTools" class="stat-list"></ul>
+            </article>
+            <article class="half panel">
+              <h3>Top Principals</h3>
+              <ul id="topPrincipals" class="stat-list"></ul>
+            </article>
+          </section>
+
+          <section class="panel">
+            <div class="section-title">
+              <h3>Pending Approvals</h3>
+              <span class="subtle-text">Use Refresh for updates</span>
+            </div>
+            <div class="toolbar">
+              <label>
+                Approver token
+                <input id="approverToken" class="token-input" type="text" placeholder="Paste approval token" />
+                <button id="saveApproverToken" type="button">Save token</button>
+                <button id="clearApproverToken" type="button">Clear token</button>
+              </label>
+              <span class="subtle-text">Required for policy load/edit and pending approvals.</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Principal</th>
+                  <th>Tool</th>
+                  <th>Request</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pendingTableBody"></tbody>
+            </table>
+          </section>
+
+          <section class="panel">
+            <div class="section-title">
+              <h3>Recent Events</h3>
+              <span class="subtle-text">Audit log from gateway</span>
+            </div>
+            <div class="toolbar">
+              <label>
+                Recent limit
+                <select id="eventLimit">
+                  <option value="10">10</option>
+                  <option value="25" selected>25</option>
+                  <option value="50">50</option>
+                  <option value="100">100</option>
+                </select>
+              </label>
+              <button id="refreshBtn">Refresh</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Principal</th>
+                  <th>Tool</th>
+                  <th>Decision</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody id="eventsTableBody"></tbody>
+            </table>
+          </section>
+        </div>
+
+        <section class="policy-sidebar panel">
+          <div class="section-title">
+            <h3>Policy Configuration</h3>
+            <span class="subtle-text">Edit and apply JSON policy</span>
+          </div>
+          <div class="toolbar">
+            <button id="reloadPolicyBtn" type="button">Reload policy from disk</button>
+            <button id="savePolicyBtn" type="button">Apply policy</button>
+          </div>
+          <span id="policyStatus" class="policy-status">Not loaded yet</span>
+          <textarea id="policyEditor" spellcheck="false" rows="28" placeholder='{"rules":[...], "defaults": {...}}'></textarea>
+        </section>
+      </section>
+
+      <section>
+        <p id="error" class="error" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script src="/dashboard.js"></script>
+  </body>
+</html>

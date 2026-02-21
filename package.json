@@ -1,0 +1,17 @@
+{
+  "name": "agent-safety-gateway",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "A local safety gateway that enforces policy for agent tool calls before execution.",
+  "main": "src/index.js",
+  "bin": {
+    "agent-safety-gateway": "./scripts/cli.js"
+  },
+  "scripts": {
+    "start": "node scripts/cli.js start",
+    "start:dev": "node --watch scripts/cli.js start",
+    "eval": "node scripts/cli.js eval",
+    "check": "bash scripts/check.sh"
+  },
+  "license": "MIT"
+}

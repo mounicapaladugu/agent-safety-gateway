@@ -1,0 +1,87 @@
+{
+  "$schema": "./policy.schema.json",
+  "version": "0.1.0",
+  "defaults": {
+    "decision": "ask",
+    "reason": "No explicit rule matched"
+  },
+  "limits": {
+    "maxPayloadBytes": 131072,
+    "maxArgsDepth": 16
+  },
+  "redact": [
+    "authorization",
+    "api_key",
+    "apiKey",
+    "token",
+    "password",
+    "secret",
+    "privateKey"
+  ],
+  "rules": [
+    {
+      "id": "allow-developer-local-files",
+      "enabled": true,
+      "effect": "allow",
+      "principals": {
+        "roles": ["developer", "admin"]
+      },
+      "action": "invoke",
+      "tools": ["fs.read_file", "fs.list_files"],
+      "conditions": {
+        "pathAllow": ["/Users/mounicapaladugu/projects/*", "/tmp/*", "regex:^/var/folders/.*"]
+      },
+      "reason": "Developers may read/list approved directories"
+    },
+    {
+      "id": "allow-http-github",
+      "enabled": true,
+      "effect": "allow",
+      "principals": {
+        "roles": ["developer", "admin"]
+      },
+      "action": "invoke",
+      "tools": ["http.request"],
+      "conditions": {
+        "hosts": {
+          "allow": ["github.com", "api.github.com"]
+        }
+      },
+      "reason": "Only allow approved hosts for HTTP requests"
+    },
+    {
+      "id": "deny-shell-by-default",
+      "enabled": true,
+      "effect": "deny",
+      "action": "invoke",
+      "tools": ["shell.run", "shell.exec", "db.drop_*", "db.delete_all"]
+    },
+    {
+      "id": "ask-admin-sensitive-files",
+      "enabled": true,
+      "effect": "ask",
+      "principals": {
+        "roles": ["guest", "contractor", "support"]
+      },
+      "tools": ["fs.write_file", "fs.delete_file", "db.update"],
+      "reason": "Sensitive write/delete/update operations require explicit approval"
+    }
+  ],
+  "routes": {
+    "fs.read_file": {
+      "url": "http://localhost:4010/mocks/fs/read"
+    },
+    "fs.write_file": {
+      "url": "http://localhost:4010/mocks/fs/write"
+    },
+    "http.request": {
+      "url": "http://localhost:4010/mocks/http/request"
+    },
+    "fs.list_files": {
+      "url": "http://localhost:4010/mocks/fs/list"
+    }
+  },
+  "audit": {
+    "path": "logs/audit.log"
+  }
+}

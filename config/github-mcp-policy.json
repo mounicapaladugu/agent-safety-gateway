@@ -1,0 +1,131 @@
+{
+  "$schema": "./policy.schema.json",
+  "version": "1.1.0",
+  "defaults": {
+    "decision": "deny",
+    "reason": "Default deny: tool is not explicitly permitted by policy"
+  },
+  "limits": {
+    "maxPayloadBytes": 262144,
+    "maxArgsDepth": 16
+  },
+  "redact": [
+    "authorization",
+    "authorizationHeader",
+    "api_key",
+    "token",
+    "access_token",
+    "password",
+    "secret",
+    "privateKey",
+    "refresh_token"
+  ],
+  "rules": [
+    {
+      "id": "github-read-only-dev-admin",
+      "enabled": true,
+      "effect": "allow",
+      "principals": {
+        "roles": ["developer", "admin"]
+      },
+      "action": "invoke",
+      "tools": [
+        "mcp.github.*get*",
+        "mcp.github.*list*",
+        "mcp.github.*search*",
+        "mcp.github.*read*",
+        "mcp.github.get*",
+        "mcp.github.get_*",
+        "mcp.github.list_*",
+        "mcp.github.search_*",
+        "mcp.github.read_*"
+      ],
+      "reason": "Read-oriented GitHub actions are allowed for approved agent roles"
+    },
+    {
+      "id": "github-safe-write-requires-review",
+      "enabled": true,
+      "effect": "ask",
+      "principals": {
+        "roles": ["developer", "admin"]
+      },
+      "action": "invoke",
+      "tools": [
+        "mcp.github.*create*",
+        "mcp.github.*update*",
+        "mcp.github.*edit*",
+        "mcp.github.*delete*",
+        "mcp.github.*comment*",
+        "mcp.github.*approve*",
+        "mcp.github.*review*",
+        "mcp.github.*merge*"
+      ],
+      "reason": "Mutating GitHub operations require explicit approval"
+    },
+    {
+      "id": "github-high-risk-deny",
+      "enabled": true,
+      "effect": "deny",
+      "principals": {
+        "roles": ["developer", "admin"]
+      },
+      "action": "invoke",
+      "tools": [
+        "mcp.github.*token*",
+        "mcp.github.*admin*",
+        "mcp.github.*owner*",
+        "mcp.github.*security*"
+      ],
+      "reason": "Potentially destructive security-sensitive GitHub operations are denied"
+    },
+    {
+      "id": "github-block-unauthorized-roles",
+      "enabled": true,
+      "effect": "deny",
+      "principals": {
+        "roles": ["guest", "contractor", "intern", "support", "unknown"]
+      },
+      "action": "invoke",
+      "tools": ["*"],
+      "reason": "Unauthorized principal role is denied"
+    }
+  ],
+  "approval": {
+    "token": "SET_ME",
+    "requireAuth": true,
+    "pendingPath": "logs/pending.jsonl"
+  },
+  "audit": {
+    "path": "logs/audit.log"
+  },
+  "routes": {
+    "mcp.github.search_repositories": {
+      "url": "http://127.0.0.1:41234/mcp/github"
+    },
+    "mcp.github.get_repository": {
+      "url": "http://127.0.0.1:41234/mcp/github"
+    },
+    "mcp.github.get_issue": {
+      "url": "http://127.0.0.1:41234/mcp/github"
+    },
+    "mcp.github.create_issue": {
+      "url": "http://127.0.0.1:41234/mcp/github"
+    },
+    "mcp.github.update_issue": {
+      "url": "http://127.0.0.1:41234/mcp/github"
+    },
+    "mcp.github.comment_on_issue": {
+      "url": "http://127.0.0.1:41234/mcp/github"
+    },
+    "mcp.github.create_pull_request": {
+      "url": "http://127.0.0.1:41234/mcp/github"
+    },
+    "mcp.github.merge_pull_request": {
+      "url": "http://127.0.0.1:41234/mcp/github"
+    }
+  },
+  "notifications": {
+    "enabled": true,
+    "events": ["ask", "manual_allowed", "manual_denied"]
+  }
+}
